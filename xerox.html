@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Khusshi 💕</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #ffd1ff, #a18cd1);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            overflow: hidden;
+            height: 100vh;
+            cursor: crosshair;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        }
+
+        .cursive { font-family: 'Dancing Script', cursive; }
+
+        #runBtn {
+            transition: all 0.1s ease-out;
+            position: relative;
+            z-index: 50;
+        }
+
+        .heart-trail {
+            position: fixed;
+            pointer-events: none;
+            animation: fadeUp 1s forwards;
+            z-index: 100;
+        }
+
+        @keyframes fadeUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-50px) scale(0); opacity: 0; }
+        }
+
+        .polaroid {
+            background: white;
+            padding: 12px 12px 35px 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            transform: rotate(-2deg);
+            transition: transform 0.3s;
+        }
+        .polaroid:hover { transform: rotate(0deg) scale(1.05); }
+    </style>
+</head>
+<body class="flex items-center justify-center">
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+    </audio>
+
+    <main id="screen1" class="text-center z-10 px-4">
+        <div class="glass p-10 md:p-16 relative overflow-hidden">
+            <div id="emoji-header" class="text-6xl mb-6 animate-bounce">💝</div>
+            <h1 class="text-4xl md:text-6xl font-black text-white mb-2 drop-shadow-lg">
+                Hey Khusshi...
+            </h1>
+            <p id="sub-text" class="text-xl md:text-2xl text-pink-800 font-medium mb-10 cursive">
+                Will you be my Valentine? (The 'No' button is broken btw)
+            </p>
+            
+            <div class="flex flex-col md:flex-row gap-6 justify-center items-center h-20">
+                <button id="yesBtn" onclick="celebrate()" class="bg-pink-500 hover:bg-pink-600 text-white px-12 py-4 rounded-full font-bold text-2xl shadow-lg transform hover:scale-110 transition-all z-[60]">
+                    YES! 💍
+                </button>
+                <button id="runBtn" class="bg-white/80 text-gray-500 px-10 py-4 rounded-full font-bold text-xl shadow-md border border-white">
+                    No
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <section id="screen2" class="hidden fixed inset-0 z-[100] bg-white/40 backdrop-blur-2xl flex items-center justify-center p-6">
+        <div class="max-w-xl text-center">
+            <div class="polaroid inline-block mb-8">
+                <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=500" class="w-64 h-64 object-cover rounded-sm">
+                <p class="cursive text-2xl mt-4 text-gray-800">Exactly where you belong. ❤️</p>
+            </div>
+            <h2 class="text-6xl font-black text-pink-600 mb-4">I KNEW IT! 🎉</h2>
+            <div class="glass p-8 text-pink-900 text-xl font-medium">
+                <p class="mb-4">Nice try with that 'No' button, Khusshi. But we both know that wasn't happening.</p>
+                <p class="cursive text-3xl">Happy Valentine's Day, my favorite chaos! ✨</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const runBtn = document.getElementById('runBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const subText = document.getElementById('sub-text');
+        const header = document.getElementById('emoji-header');
+        let moveCount = 0;
+
+        // The "Impossible No" Logic
+        const moveButton = (e) => {
+            moveCount++;
+            
+            // Calculate new position
+            const padding = 100;
+            const x = Math.random() * (window.innerWidth - runBtn.offsetWidth - padding) + padding/2;
+            const y = Math.random() * (window.innerHeight - runBtn.offsetHeight - padding) + padding/2;
+            
+            runBtn.style.position = 'fixed';
+            runBtn.style.left = `${x}px`;
+            runBtn.style.top = `${y}px`;
+
+            // Change messages as she tries harder
+            if(moveCount === 3) {
+                subText.innerText = "Wow, you're actually trying to say No? 🥺";
+                header.innerText = "🤨";
+            }
+            if(moveCount === 7) {
+                subText.innerText = "Is your mouse broken? Try the 'Yes' button!";
+                header.innerText = "😅";
+                runBtn.style.transform = "scale(0.8)";
+            }
+            if(moveCount === 12) {
+                subText.innerText = "Okay, now you're just being mean... lol";
+                header.innerText = "😭";
+                runBtn.style.filter = "blur(1px)";
+            }
+            if(moveCount === 15) {
+                // The ultimate prank: Make the buttons swap places or move the 'Yes' button into the cursor!
+                subText.innerText = "I've disabled the 'No' button's soul.";
+                runBtn.style.opacity = "0.5";
+            }
+        };
+
+        // Trigger on both Hover and Click (for mobile/touch)
+        runBtn.addEventListener('mouseover', moveButton);
+        runBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            moveButton();
+        });
+
+        // Heart Trail following the mouse
+        document.addEventListener('mousemove', (e) => {
+            if (Math.random() > 0.9) { // Only spawn occasionally for performance
+                const heart = document.createElement('div');
+                heart.innerHTML = ['❤️', '💖', '✨', '🌸'][Math.floor(Math.random() * 4)];
+                heart.className = 'heart-trail text-xl';
+                heart.style.left = e.pageX + 'px';
+                heart.style.top = e.pageY + 'px';
+                document.body.appendChild(heart);
+                setTimeout(() => heart.remove(), 1000);
+            }
+        });
+
+        function celebrate() {
+            document.getElementById('bgMusic').play();
+            document.getElementById('screen1').classList.add('hidden');
+            document.getElementById('screen2').classList.remove('hidden');
+            
+            // Confetti effect
+            for(let i=0; i<50; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.innerHTML = '❤️';
+                    heart.className = 'fixed text-3xl z-[110] animate-bounce';
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = Math.random() * 100 + 'vh';
+                    document.body.appendChild(heart);
+                }, i * 50);
+            }
+        }
+
+        // Handle Music
+        document.body.addEventListener('click', () => {
+            const music = document.getElementById('bgMusic');
+            if (music.paused) music.play();
+        }, { once: true });
+    </script>
+</body>
+</html>
