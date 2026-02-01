@@ -59,29 +59,66 @@
             transition: transform 0.3s;
         }
         .polaroid:hover { transform: rotate(0deg) scale(1.05); }
+
+        .music-toggle {
+            position: fixed;
+          
+            z-index: 200;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #ff69b4;
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 20, 147, 0.3);
+        }
+
+        .music-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 20, 147, 0.5);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .spin-record {
+            display: inline-block;
+            animation: spin 2s linear infinite;
+        }
     </style>
 </head>
 <body class="flex items-center justify-center">
 
-    <audio id="bgMusic" loop>
+    <!-- Audio with proper fallback -->
+    <audio id="bgMusic" loop preload="auto" volume="0.5">
         <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
     </audio>
 
-    <main id="screen1" class="text-center z-10 px-4">
+    <!-- Music Toggle Button -->
+    <button id="musicToggle" class="music-toggle">
+        <span class="spin-record">🎵</span>
+    </button>
+
+    <main id="screen1" class="text-center z-10 px-4 w-full max-w-2xl">
         <div class="glass p-10 md:p-16 relative overflow-hidden">
             <div id="emoji-header" class="text-6xl mb-6 animate-bounce">💝</div>
             <h1 class="text-4xl md:text-6xl font-black text-white mb-2 drop-shadow-lg">
                 Hey Khusshi...
             </h1>
             <p id="sub-text" class="text-xl md:text-2xl text-pink-800 font-medium mb-10 cursive">
-                Will you be my Valentine? (The 'No' button is broken btw)
+                Will you be my Valentine? (The 'No' button is broken btw 😉)
             </p>
             
             <div class="flex flex-col md:flex-row gap-6 justify-center items-center h-20">
-                <button id="yesBtn" onclick="celebrate()" class="bg-pink-500 hover:bg-pink-600 text-white px-12 py-4 rounded-full font-bold text-2xl shadow-lg transform hover:scale-110 transition-all z-[60]">
+                <button id="yesBtn" onclick="celebrate()" class="bg-pink-500 hover:bg-pink-600 text-white px-12 py-4 rounded-full font-bold text-2xl shadow-lg transform hover:scale-110 transition-all z-[60] cursor-pointer">
                     YES! 💍
                 </button>
-                <button id="runBtn" class="bg-white/80 text-gray-500 px-10 py-4 rounded-full font-bold text-xl shadow-md border border-white">
+                <button id="runBtn" class="bg-white/80 text-gray-500 px-10 py-4 rounded-full font-bold text-xl shadow-md border border-white cursor-not-allowed">
                     No
                 </button>
             </div>
@@ -91,7 +128,9 @@
     <section id="screen2" class="hidden fixed inset-0 z-[100] bg-white/40 backdrop-blur-2xl flex items-center justify-center p-6">
         <div class="max-w-xl text-center">
             <div class="polaroid inline-block mb-8">
-                <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?q=80&w=500" class="w-64 h-64 object-cover rounded-sm">
+                <div class="w-64 h-64 bg-gradient-to-br from-pink-400 to-purple-500 rounded-sm flex items-center justify-center text-7xl">
+                    💕
+                </div>
                 <p class="cursive text-2xl mt-4 text-gray-800">Exactly where you belong. ❤️</p>
             </div>
             <h2 class="text-6xl font-black text-pink-600 mb-4">I KNEW IT! 🎉</h2>
@@ -107,16 +146,39 @@
         const yesBtn = document.getElementById('yesBtn');
         const subText = document.getElementById('sub-text');
         const header = document.getElementById('emoji-header');
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
         let moveCount = 0;
+        let musicPlaying = false;
+
+        // Music Toggle
+        musicToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if(musicPlaying) {
+                bgMusic.pause();
+                musicToggle.textContent = '🔇';
+                musicPlaying = false;
+            } else {
+                bgMusic.play().catch(err => console.log('Autoplay prevented:', err));
+                musicToggle.innerHTML = '<span class="spin-record">🎵</span>';
+                musicPlaying = true;
+            }
+        });
 
         // The "Impossible No" Logic
         const moveButton = (e) => {
             moveCount++;
             
-            // Calculate new position
+            // Prevent default behavior
+            e.preventDefault();
+            
+            // Calculate new position with proper bounds
             const padding = 100;
-            const x = Math.random() * (window.innerWidth - runBtn.offsetWidth - padding) + padding/2;
-            const y = Math.random() * (window.innerHeight - runBtn.offsetHeight - padding) + padding/2;
+            const maxX = window.innerWidth - runBtn.offsetWidth - padding;
+            const maxY = window.innerHeight - runBtn.offsetHeight - padding;
+            
+            const x = Math.max(padding/2, Math.min(maxX, Math.random() * (window.innerWidth - runBtn.offsetWidth)));
+            const y = Math.max(padding/2, Math.min(maxY, Math.random() * (window.innerHeight - runBtn.offsetHeight)));
             
             runBtn.style.position = 'fixed';
             runBtn.style.left = `${x}px`;
@@ -135,25 +197,54 @@
             if(moveCount === 12) {
                 subText.innerText = "Okay, now you're just being mean... lol";
                 header.innerText = "😭";
-                runBtn.style.filter = "blur(1px)";
+                runBtn.style.filter = "blur(2px)";
             }
             if(moveCount === 15) {
-                // The ultimate prank: Make the buttons swap places or move the 'Yes' button into the cursor!
                 subText.innerText = "I've disabled the 'No' button's soul.";
-                runBtn.style.opacity = "0.5";
+                runBtn.style.opacity = "0.3";
+                runBtn.style.pointerEvents = "none";
             }
+            if(moveCount === 20) {
+                subText.innerText = "Just click YES already! 💕";
+                header.innerText = "💔";
+            }
+
+            // Play click sound feedback
+            playClickFeedback();
         };
+
+        // Sound feedback using Web Audio API
+        function playClickFeedback() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.frequency.value = 800;
+                gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                osc.start(audioContext.currentTime);
+                osc.stop(audioContext.currentTime + 0.1);
+            } catch(e) {
+                console.log('Sound effect failed (that\'s okay):', e);
+            }
+        }
 
         // Trigger on both Hover and Click (for mobile/touch)
         runBtn.addEventListener('mouseover', moveButton);
-        runBtn.addEventListener('click', (e) => {
+        runBtn.addEventListener('click', moveButton);
+        runBtn.addEventListener('touchstart', (e) => {
             e.preventDefault();
-            moveButton();
+            moveButton(e);
         });
 
         // Heart Trail following the mouse
         document.addEventListener('mousemove', (e) => {
-            if (Math.random() > 0.9) { // Only spawn occasionally for performance
+            if (Math.random() > 0.85) { // Only spawn occasionally for performance
                 const heart = document.createElement('div');
                 heart.innerHTML = ['❤️', '💖', '✨', '🌸'][Math.floor(Math.random() * 4)];
                 heart.className = 'heart-trail text-xl';
@@ -165,28 +256,80 @@
         });
 
         function celebrate() {
-            document.getElementById('bgMusic').play();
+            // Play music
+            bgMusic.play().catch(err => console.log('Music autoplay prevented:', err));
+            musicToggle.innerHTML = '<span class="spin-record">🎵</span>';
+            musicPlaying = true;
+            
+            // Hide screen 1, show screen 2
             document.getElementById('screen1').classList.add('hidden');
             document.getElementById('screen2').classList.remove('hidden');
             
-            // Confetti effect
-            for(let i=0; i<50; i++) {
+            // Confetti/Hearts effect
+            for(let i = 0; i < 50; i++) {
                 setTimeout(() => {
                     const heart = document.createElement('div');
                     heart.innerHTML = '❤️';
-                    heart.className = 'fixed text-3xl z-[110] animate-bounce';
+                    heart.className = 'fixed text-4xl z-[110]';
                     heart.style.left = Math.random() * 100 + 'vw';
-                    heart.style.top = Math.random() * 100 + 'vh';
+                    heart.style.top = '-20px';
+                    heart.style.animation = `fall 3s ease-in forwards`;
                     document.body.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 3000);
                 }, i * 50);
+            }
+
+            // Play success sound
+            playSuccessSound();
+        }
+
+        function playSuccessSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const notes = [523.25, 659.25, 783.99]; // C, E, G chord
+                
+                notes.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0, audioContext.currentTime + 0.4);
+                        
+                        osc.start(audioContext.currentTime);
+                        osc.stop(audioContext.currentTime + 0.4);
+                    }, idx * 100);
+                });
+            } catch(e) {
+                console.log('Success sound failed:', e);
             }
         }
 
-        // Handle Music
+        // Add falling animation for hearts
+        const style = document.createElement('style');
+        style.innerHTML = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotate(720deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Auto-play music on first user interaction
         document.body.addEventListener('click', () => {
-            const music = document.getElementById('bgMusic');
-            if (music.paused) music.play();
-        }, { once: true });
+            if(!musicPlaying && bgMusic.paused) {
+                bgMusic.play().catch(err => console.log('Autoplay prevented:', err));
+                musicToggle.innerHTML = '<span class="spin-record">🎵</span>';
+                musicPlaying = true;
+            }
+        });
     </script>
 </body>
 </html>
